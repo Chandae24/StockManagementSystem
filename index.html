@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងស្ដុកអីវ៉ាន់</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="app-header">
+        <h1>ប្រព័ន្ធគ្រប់គ្រងស្ដុកអីវ៉ាន់</h1>
+        <div class="actions">
+            <button id="resetDataBtn" class="danger">ស្អាតទិន្នន័យ (Reset)</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="kpis">
+            <div class="kpi-card">
+                <div class="kpi-title">ចំនួនអីវ៉ាន់ថ្មី (7ថ្ងៃ)</div>
+                <div id="kpiNewItems" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card warning">
+                <div class="kpi-title">អីវ៉ាន់ជិតអស់ស្ដុក</div>
+                <div id="kpiLowStock" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card success">
+                <div class="kpi-title">អីវ៉ាន់លក់បានច្រើនជាងគេ (ខែនេះ)</div>
+                <div id="kpiTopSeller" class="kpi-value">-</div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>បន្ថែមអីវ៉ាន់ថ្មី</h2>
+            <form id="addItemForm" class="form-grid">
+                <label>
+                    ឈ្មោះអីវ៉ាន់
+                    <input type="text" id="itemName" placeholder="ឧ. ទឹកកក 1ប៉ាវ" required>
+                </label>
+                <label>
+                    កូដ/Barcode (ស្រេចចិត្ត)
+                    <input type="text" id="itemSku" placeholder="SKU-001">
+                </label>
+                <label>
+                    តម្លៃលក់ (៛)
+                    <input type="number" id="itemPrice" min="0" step="50" required>
+                </label>
+                <label>
+                    ចំនួនដំបូង
+                    <input type="number" id="itemQty" min="0" step="1" required>
+                </label>
+                <label>
+                    ប្រកាសថាកម្រិតទាប (threshold)
+                    <input type="number" id="itemLowThreshold" min="0" step="1" value="5">
+                </label>
+                <div class="form-actions">
+                    <button type="submit">បន្ថែម</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>សកម្មភាពលើស្ដុក</h2>
+            <div class="tabs">
+                <button class="tab active" data-tab="restockTab">បញ្ចូលស្ដុក</button>
+                <button class="tab" data-tab="saleTab">លក់</button>
+                <button class="tab" data-tab="staffTab">បុគ្គលិក & ការកំណត់</button>
+                <button class="tab" data-tab="reportTab">របាយការណ៍បុគ្គលិក (ខែនេះ)</button>
+            </div>
+            <div class="tab-content" id="restockTab">
+                <form id="restockForm" class="form-inline">
+                    <select id="restockItem"></select>
+                    <input type="number" id="restockQty" min="1" placeholder="ចំនួន" required>
+                    <button type="submit">បន្ថែមស្ដុក</button>
+                </form>
+            </div>
+            <div class="tab-content hidden" id="saleTab">
+                <form id="saleForm" class="form-inline">
+                    <select id="saleItem"></select>
+                    <input type="number" id="saleQty" min="1" placeholder="ចំនួន" required>
+                    <select id="saleStaff"></select>
+                    <button type="submit">កត់ត្រាលក់</button>
+                </form>
+            </div>
+            <div class="tab-content hidden" id="staffTab">
+                <div class="form-inline" style="margin-bottom:8px">
+                    <form id="addStaffForm" class="form-inline">
+                        <input type="text" id="staffName" placeholder="ឈ្មោះបុគ្គលិក" required>
+                        <button type="submit">បន្ថែមបុគ្គលិក</button>
+                    </form>
+                </div>
+                <div class="form-inline" style="gap:12px">
+                    <form id="settingsForm" class="form-inline">
+                        <label style="color:#9ca3af">ភាគរយលើកទឹកចិត្ត (%):</label>
+                        <input type="number" id="incentivePercent" min="0" max="100" step="0.5" required>
+                        <button type="submit">រក្សាទុក</button>
+                    </form>
+                </div>
+                <div style="margin-top:12px; color:#9ca3af" id="staffListInfo"></div>
+                <div class="table-wrapper">
+                    <table id="staffTable">
+                        <thead>
+                            <tr>
+                                <th>បុគ្គលិក</th>
+                                <th>សកម្មភាព</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="tab-content hidden" id="reportTab">
+                <div class="table-wrapper">
+                    <table id="staffReportTable">
+                        <thead>
+                            <tr>
+                                <th>បុគ្គលិក</th>
+                                <th>បរិមាណលក់</th>
+                                <th>ចំណូល (៛)</th>
+                                <th>លើកទឹកចិត្ត (៛)</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>បញ្ជីស្ដុកអីវ៉ាន់</h2>
+                <div class="panel-actions">
+                    <input type="search" id="searchBox" placeholder="ស្វែងរកដោយឈ្មោះ ឬ កូដ...">
+                    <select id="filterSelect">
+                        <option value="all">ទាំងអស់</option>
+                        <option value="low">ជិតអស់ស្ដុក</option>
+                        <option value="new">ថ្មី (7ថ្ងៃ)</option>
+                        <option value="zero">សូន្យស្ដុក</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th data-sort="name">ឈ្មោះ</th>
+                            <th data-sort="sku">កូដ</th>
+                            <th data-sort="price">តម្លៃ (៛)</th>
+                            <th data-sort="qty">ចំនួនក្នុងស្ដុក</th>
+                            <th>កម្រិតទាប</th>
+                            <th data-sort="createdAt">បង្កើតនៅ</th>
+                            <th data-sort="sold">លក់សរុប</th>
+                            <th>សកម្មភាព</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">Made with ❤️ | front-end only (localStorage)</footer>
+
+    <script src="app.js"></script>
+    <script>
+        // Simple tabs
+        document.querySelectorAll('.tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.remove('hidden');
+            });
+        });
+    </script>
+    
+</body>
+<!-- Note: This is a demo app. For multi-user or real POS, use a backend. -->
+</html>
+
+
